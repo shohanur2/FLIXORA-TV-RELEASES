@@ -1,0 +1,46 @@
+name: Publish FLIXORA TV v2.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified TV APK
+        uses: actions/download-artifact@v4
+        with:
+          name: flixora-native-tv-universal-release
+          path: release-apk
+          repository: shohanur2/FLIXORA-NATIVE-TV
+          run-id: 51356631261
+          github-token: ${{ secrets.DOWNLOADS_REPO_TOKEN }}
+
+      - name: Verify and prepare APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="release-apk/app-release.apk"
+          test -s "$APK"
+          unzip -t "$APK" >/dev/null
+          mv "$APK" release-apk/FLIXORA-TV-v2.0.apk
+
+      - name: Publish FLIXORA TV release
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.DOWNLOADS_REPO_TOKEN }}
+          tag_name: tv-v2.0
+          name: FLIXORA TV v2.0 – Latest Update
+          body: |
+            FLIXORA TV v2.0
+
+            A smoother big-screen experience with improved playback and stability.
+
+            Thank you for choosing FLIXORA.
+          files: release-apk/FLIXORA-TV-v2.0.apk
+          fail_on_unmatched_files: true
+          make_latest: true
